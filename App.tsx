@@ -64,47 +64,50 @@ const App: React.FC = () => {
   }, [view]);
 
   useEffect(() => {
+    let unsubscribers: Array<() => void> = [];
+    const clearListeners = () => { unsubscribers.forEach(u => u()); unsubscribers = []; };
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      clearListeners();
       if (user) {
         const userId = user.uid;
         
-        onSnapshot(doc(db, 'users', userId), (snap) => {
+        unsubscribers.push(onSnapshot(doc(db, 'users', userId), (snap) => {
           if (snap.exists()) setState(p => ({ ...p, profile: snap.data() as UserProfile, isAuthenticated: true }));
-        });
+        }));
 
         const catsRef = collection(db, 'users', userId, 'categories');
-        onSnapshot(catsRef, (snap) => {
+        unsubscribers.push(onSnapshot(catsRef, (snap) => {
           const cats: Category[] = [];
           snap.forEach(d => cats.push({ ...d.data(), id: d.id } as Category));
           setState(p => ({ ...p, categories: cats }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'tasks'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'tasks'), (snap) => {
           const items: Task[] = [];
           snap.forEach(d => items.push({ ...d.data(), id: d.id } as Task));
           setState(p => ({ ...p, tasks: items }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'shopping'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'shopping'), (snap) => {
           const items: ShoppingItem[] = [];
           snap.forEach(d => items.push({ ...d.data(), id: d.id } as ShoppingItem));
           setState(p => ({ ...p, shoppingList: items }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'recurring'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'recurring'), (snap) => {
           const items: RecurringExpense[] = [];
           snap.forEach(d => items.push({ ...d.data(), id: d.id } as RecurringExpense));
           setState(p => ({ ...p, recurringExpenses: items }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'goals'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'goals'), (snap) => {
           const gs: Goal[] = [];
           snap.forEach(d => gs.push({ ...d.data(), id: d.id } as Goal));
           setState(p => ({ ...p, goals: gs }));
-        });
+        }));
 
         const qTrans = query(collection(db, 'users', userId, 'transactions'), orderBy('date', 'desc'));
-        onSnapshot(qTrans, (snapshot) => {
+        unsubscribers.push(onSnapshot(qTrans, (snapshot) => {
           const trans: Transaction[] = [];
           let currentBalance = 0;
           snapshot.forEach((doc) => {
@@ -116,13 +119,13 @@ const App: React.FC = () => {
           setState(prev => ({ ...prev, transactions: trans, balance: currentBalance, isAuthenticated: true }));
           if (view === 'portal') setView('dashboard');
           setLoading(false);
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'budgets'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'budgets'), (snap) => {
           const buds: Budget[] = [];
           snap.forEach(d => buds.push(d.data() as Budget));
           setState(p => ({ ...p, budgets: buds }));
-        });
+        }));
 
       } else {
         setState(prev => ({ 
@@ -135,7 +138,7 @@ const App: React.FC = () => {
         setLoading(false);
       }
     });
-    return () => unsubscribeAuth();
+    return () => { clearListeners(); unsubscribeAuth(); };
   }, []);
 
   const handleLogout = async () => {
