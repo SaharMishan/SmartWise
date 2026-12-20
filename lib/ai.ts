@@ -21,3 +21,5 @@ export async function generateAI(request: {
   if (!res.ok) throw new Error(`AI proxy error: ${res.status}`);
   return res.json();
 }
+
+// UX improvements are in this branch; see PR #2.
