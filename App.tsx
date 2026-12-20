@@ -64,47 +64,50 @@ const App: React.FC = () => {
   }, [view]);
 
   useEffect(() => {
+    let unsubscribers: Array<() => void> = [];
+    const clearListeners = () => { unsubscribers.forEach(u => u()); unsubscribers = []; };
     const unsubscribeAuth = onAuthStateChanged(auth, async (user) => {
+      clearListeners();
       if (user) {
         const userId = user.uid;
         
-        onSnapshot(doc(db, 'users', userId), (snap) => {
+        unsubscribers.push(onSnapshot(doc(db, 'users', userId), (snap) => {
           if (snap.exists()) setState(p => ({ ...p, profile: snap.data() as UserProfile, isAuthenticated: true }));
-        });
+        }));
 
         const catsRef = collection(db, 'users', userId, 'categories');
-        onSnapshot(catsRef, (snap) => {
+        unsubscribers.push(onSnapshot(catsRef, (snap) => {
           const cats: Category[] = [];
           snap.forEach(d => cats.push({ ...d.data(), id: d.id } as Category));
           setState(p => ({ ...p, categories: cats }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'tasks'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'tasks'), (snap) => {
           const items: Task[] = [];
           snap.forEach(d => items.push({ ...d.data(), id: d.id } as Task));
           setState(p => ({ ...p, tasks: items }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'shopping'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'shopping'), (snap) => {
           const items: ShoppingItem[] = [];
           snap.forEach(d => items.push({ ...d.data(), id: d.id } as ShoppingItem));
           setState(p => ({ ...p, shoppingList: items }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'recurring'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'recurring'), (snap) => {
           const items: RecurringExpense[] = [];
           snap.forEach(d => items.push({ ...d.data(), id: d.id } as RecurringExpense));
           setState(p => ({ ...p, recurringExpenses: items }));
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'goals'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'goals'), (snap) => {
           const gs: Goal[] = [];
           snap.forEach(d => gs.push({ ...d.data(), id: d.id } as Goal));
           setState(p => ({ ...p, goals: gs }));
-        });
+        }));
 
         const qTrans = query(collection(db, 'users', userId, 'transactions'), orderBy('date', 'desc'));
-        onSnapshot(qTrans, (snapshot) => {
+        unsubscribers.push(onSnapshot(qTrans, (snapshot) => {
           const trans: Transaction[] = [];
           let currentBalance = 0;
           snapshot.forEach((doc) => {
@@ -116,13 +119,13 @@ const App: React.FC = () => {
           setState(prev => ({ ...prev, transactions: trans, balance: currentBalance, isAuthenticated: true }));
           if (view === 'portal') setView('dashboard');
           setLoading(false);
-        });
+        }));
 
-        onSnapshot(collection(db, 'users', userId, 'budgets'), (snap) => {
+        unsubscribers.push(onSnapshot(collection(db, 'users', userId, 'budgets'), (snap) => {
           const buds: Budget[] = [];
           snap.forEach(d => buds.push(d.data() as Budget));
           setState(p => ({ ...p, budgets: buds }));
-        });
+        }));
 
       } else {
         setState(prev => ({ 
@@ -135,7 +138,7 @@ const App: React.FC = () => {
         setLoading(false);
       }
     });
-    return () => unsubscribeAuth();
+    return () => { clearListeners(); unsubscribeAuth(); };
   }, []);
 
   const handleLogout = async () => {
@@ -282,7 +285,7 @@ const App: React.FC = () => {
         ) : (
           <motion.div key="app-shell" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col lg:flex-row min-h-[100dvh] relative z-10">
             {/* Desktop Sidebar (lg and up so tablets get full width) */}
-            <nav className="hidden lg:flex w-72 bg-white/80 dark:bg-[#121212]/80 backdrop-blur-2xl border-l border-gray-100 dark:border-white/5 flex-col p-8 z-50 shadow-2xl overflow-y-auto no-scrollbar shrink-0">
+            <nav className="hidden lg:flex sticky top-0 h-screen w-72 bg-white/80 dark:bg-[#121212]/80 backdrop-blur-2xl border-l border-gray-100 dark:border-white/5 flex-col p-8 z-50 shadow-2xl overflow-y-auto no-scrollbar shrink-0">
               <div className="mb-8 shrink-0"><Logo /></div>
               
               {/* Install App Button positioned under Logo */}
@@ -333,7 +336,7 @@ const App: React.FC = () => {
                   {view === 'tasks' && <TasksView state={state} />}
                   {view === 'shopping' && <ShoppingView state={state} />}
                   {view === 'recurring-tracker' && <RecurringTrackerView state={state} />}
-                  {view === 'ledger' && <Ledger state={state} onAdd={() => setView('add-transaction')} onDelete={handleDeleteTransaction} />}
+                  {view === 'ledger' && <Ledger state={state} onAdd={() => setView('add-transaction')} onDelete={handleDeleteTransaction} onEdit={(t) => { setEditingTransaction(t); setIsQuickEntryOpen(true); }} />}
                   {view === 'analytics' && <Analytics state={state} />}
                   {view === 'architect' && <Architect state={state} />}
                   {view === 'settings' && <SettingsView state={state} />}

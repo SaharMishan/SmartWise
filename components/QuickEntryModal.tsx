@@ -36,7 +36,7 @@ const QuickEntryModal: React.FC<QuickEntryModalProps> = ({ isOpen, initialData, 
         setUpdateFutureMode(initialData.isRecurring || false); 
       } else {
         setAmount('');
-        setCategory(categories.length > 0 ? categories[0] : null);
+        setCategory(categories.find(c => /כללי|אחר|שונות/.test(c.name)) || categories[0] || null);
         setDescription('');
         setType('expense');
         setDate(new Date().toISOString().split('T')[0]);
@@ -156,7 +156,7 @@ const QuickEntryModal: React.FC<QuickEntryModalProps> = ({ isOpen, initialData, 
 
               {initialData && initialData.recurringId && (
                 <div className="bg-brand/5 p-3.5 rounded-2xl border border-brand/10 space-y-2.5">
-                  <p className="text-xs font-black text-brand text-center">שינוי סדרה קבועה - יחול מהחודש הנבחר והלאה</p>
+                  <p className="text-xs font-black text-brand text-center">שינוי סדרה קבועה - בחר היקף</p>
                   <div className="flex gap-2">
                      <button 
                       type="button"
@@ -185,7 +185,7 @@ const QuickEntryModal: React.FC<QuickEntryModalProps> = ({ isOpen, initialData, 
                         type="button"
                         key={c.id}
                         onClick={() => setCategory(c)}
-                        className={`px-3.5 py-2 rounded-2xl text-xs font-black transition-all border-2 min-h-[38px] ${category?.id === c.id ? 'bg-brand/10 border-brand text-brand' : 'bg-white dark:bg-white/5 border-gray-100 dark:border-white/5 text-gray-500 hover:border-brand/30'}`}
+                        className={`px-3.5 py-2 rounded-2xl text-xs font-black transition-all border-2 min-h-[38px] ${category?.id === c.id ? 'bg-brand border-brand text-white shadow-md' : 'bg-white dark:bg-white/5 border-gray-100 dark:border-white/5 text-gray-500 hover:border-brand/30'}`}
                       >
                         {c.name}
                       </button>
@@ -214,7 +214,7 @@ const QuickEntryModal: React.FC<QuickEntryModalProps> = ({ isOpen, initialData, 
               type="button"
               onClick={handleSave}
               disabled={!amount || !category}
-              className="w-full bg-brand py-4 md:py-5 rounded-[22px] md:rounded-[28px] text-white font-black text-lg md:text-xl shadow-[0_15px_35px_rgba(0,184,148,0.3)] hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:scale-100 min-h-[54px]"
+              className="sticky bottom-0 w-full bg-brand py-4 md:py-5 rounded-[22px] md:rounded-[28px] text-white font-black text-lg md:text-xl shadow-[0_15px_35px_rgba(0,184,148,0.3)] hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:scale-100 min-h-[54px]"
             >
               <Check size={22} strokeWidth={3} />
               <span>{initialData ? (updateFutureMode ? 'עדכון מהיום והלאה' : 'עדכון מופע בודד') : (isRecurring ? 'שמירה כהוצאה קבועה' : 'שמירה מהירה')}</span>

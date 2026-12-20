@@ -229,7 +229,7 @@ const SettingsView: React.FC<SettingsProps> = ({ state }) => {
                             <div className="w-5 h-5 rounded-lg shadow-inner shrink-0" style={{ backgroundColor: cat.color }} />
                             <span className="font-bold text-gray-700 dark:text-gray-300 truncate">{cat.name}</span>
                           </div>
-                          <div className="flex gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shrink-0">
+                          <div className="flex gap-1 opacity-100 transition-all shrink-0">
                             <button onClick={() => { setEditingCatId(cat.id); setEditName(cat.name); setEditColor(cat.color); }} aria-label={`ערוך ${cat.name}`} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-gray-400 hover:text-brand"><Edit2 size={16} /></button>
                             <button onClick={() => setCategoryToDelete(cat)} aria-label={`מחק ${cat.name}`} className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-gray-400 hover:text-red-500"><Trash2 size={16} /></button>
                           </div>

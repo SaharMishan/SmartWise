@@ -19,7 +19,7 @@ const AddTransactionPage: React.FC<AddTransactionPageProps> = ({ onSave, onBack,
   const createEmptyRow = () => ({
     id: Math.random().toString(36).substr(2, 9),
     amount: '',
-    categoryId: state.categories.length > 0 ? state.categories[0].id : '',
+    categoryId: (state.categories.find(c => /כללי|אחר|שונות/.test(c.name)) || state.categories[0])?.id || '',
     description: '',
     type: 'expense',
     paymentMethod: 'credit',

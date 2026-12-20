@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useRef, useEffect, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserState, Transaction } from '../types';
-import { GoogleGenAI, Type } from "@google/genai";
+import { generateAI } from '../lib/ai';
 import { 
   Plus, Sparkles, List, Activity, 
   Edit2, Trash2, Calendar, ChevronDown,
@@ -235,7 +235,6 @@ const Dashboard: React.FC<DashboardProps> = ({
     setReportError(null);
     setChatMessages([]);
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
       const promptData = {
         period: `${months[selectedMonth]} ${selectedYear}`,
         income: summary.income,
@@ -246,40 +245,39 @@ const Dashboard: React.FC<DashboardProps> = ({
         topExpenses: fullMonthTransactions.filter(t => t.type === 'expense').sort((a,b) => b.amount - a.amount).slice(0, 15)
       };
       
-      const response = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
+      const response = await generateAI({
         contents: `Analyze performance for ${promptData.period}: ${JSON.stringify(promptData)}. Direct Hebrew response.`,
         config: {
           systemInstruction: "You are the SmartWise Elite CFO. Professional, high-level Hebrew. Provide a surgical optimization report. MANDATORY: Analyze current status per category and provide EXACT amount reduction strategies for each main category. Tonality: Elite, actionable, surgical.",
           responseMimeType: "application/json",
           responseSchema: {
-            type: Type.OBJECT,
+            type: 'OBJECT',
             properties: {
-              title: { type: Type.STRING },
-              score: { type: Type.NUMBER },
-              summary: { type: Type.STRING },
-              preservationPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
-              improvementPoints: { type: Type.ARRAY, items: { type: Type.STRING } },
+              title: { type: 'STRING' },
+              score: { type: 'NUMBER' },
+              summary: { type: 'STRING' },
+              preservationPoints: { type: 'ARRAY', items: { type: 'STRING' } },
+              improvementPoints: { type: 'ARRAY', items: { type: 'STRING' } },
               categoryCutting: { 
-                type: Type.ARRAY, 
+                type: 'ARRAY', 
                 items: { 
-                  type: Type.OBJECT,
+                  type: 'OBJECT',
                   properties: {
-                    category: { type: Type.STRING },
-                    currentStatus: { type: Type.STRING },
-                    advice: { type: Type.STRING },
-                    expectedSaving: { type: Type.STRING }
+                    category: { type: 'STRING' },
+                    currentStatus: { type: 'STRING' },
+                    advice: { type: 'STRING' },
+                    expectedSaving: { type: 'STRING' }
                   }
                 }
               },
               efficiencyRoadmap: { 
-                type: Type.ARRAY, 
+                type: 'ARRAY', 
                 items: { 
-                  type: Type.OBJECT,
-                  properties: { phase: { type: Type.STRING }, actions: { type: Type.ARRAY, items: { type: Type.STRING } } }
+                  type: 'OBJECT',
+                  properties: { phase: { type: 'STRING' }, actions: { type: 'ARRAY', items: { type: 'STRING' } } }
                 }
               },
-              projectedSavings: { type: Type.STRING }
+              projectedSavings: { type: 'STRING' }
             },
             required: ["title", "score", "summary", "preservationPoints", "improvementPoints", "categoryCutting", "efficiencyRoadmap", "projectedSavings"]
           }
@@ -304,9 +302,7 @@ const Dashboard: React.FC<DashboardProps> = ({
     setIsChatLoading(true);
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
+      const response = await generateAI({
         contents: `Context: ${JSON.stringify({summary, balance: monthBalance})}. User: "${userMsg}"`,
         config: { systemInstruction: "SmartWise Elite CFO Hub. Professional financial advisor. Focus on strategic Hebrew advice.", thinkingConfig: { thinkingBudget: 0 } }
       });
@@ -685,7 +681,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         <td className="py-5 px-2"><p className="text-base md:text-lg font-black text-gray-800 dark:text-white">{t.description}</p></td>
                         <td className="py-5 px-2"><span className="text-[11px] font-black px-3 py-1 bg-gray-50 dark:bg-white/5 rounded-full border border-gray-100 dark:border-white/10">{t.categoryName}</span></td>
                         <td className="py-5 px-2 text-left"><p className={`text-lg md:text-xl font-black tabular-nums ${t.type === 'income' ? 'text-emerald-500' : 'text-gray-900 dark:text-white'}`} dir="ltr">₪{t.amount.toLocaleString()}</p></td>
-                        <td className="py-5 px-4 align-middle"><div className="flex items-center justify-center gap-2 opacity-100 md:opacity-0 group-hover:opacity-100 transition-opacity"><button onClick={() => onEditTransaction(t)} className="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center text-gray-400 hover:text-brand bg-gray-50 dark:bg-white/5 rounded-xl"><Edit2 size={16} /></button><button onClick={() => onDeleteTransaction(t.id)} className="p-2.5 min-w-[40px] min-h-[40px] flex items-center justify-center text-gray-400 hover:text-rose-500 bg-gray-50 dark:bg-white/5 rounded-xl"><Trash2 size={16} /></button></div></td>
+                        <td className="py-5 px-4 align-middle"><div className="flex items-center justify-center gap-2 opacity-100 transition-opacity"><button onClick={() => onEditTransaction(t)} aria-label="ערוך פעולה" className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-brand bg-gray-50 dark:bg-white/5 rounded-xl"><Edit2 size={16} /></button><button onClick={() => onDeleteTransaction(t.id)} aria-label="מחק פעולה" className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-rose-500 bg-gray-50 dark:bg-white/5 rounded-xl"><Trash2 size={16} /></button></div></td>
                       </tr>
                     ))}
                   </tbody>

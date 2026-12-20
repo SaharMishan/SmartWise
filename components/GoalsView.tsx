@@ -9,7 +9,7 @@ import {
   Sparkles, BrainCircuit, Plane, Car, 
   Calculator, Edit2, Check, X, Calendar, AlertCircle
 } from 'lucide-react';
-import { GoogleGenAI } from "@google/genai";
+import { generateAI } from '../lib/ai';
 
 interface GoalsViewProps {
   state: UserState;
@@ -91,9 +91,7 @@ const GoalsView: React.FC<GoalsViewProps> = ({ state }) => {
     setIsAnalyzing(goal.id);
     try {
       const monthsLeft = Math.max(1, Math.ceil((new Date(goal.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24 * 30.44)));
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-        model: 'gemini-3-flash-preview',
+      const response = await generateAI({
         contents: `כיועץ פיננסי משפחתי באפליקציית SmartWise, תן לי טיפ קצר ומעשי איך להגיע ליעד "${goal.title}". סכום יעד: ₪${goal.targetAmount}, חסר: ₪${goal.targetAmount - goal.currentAmount}, זמן: ${monthsLeft} חודשים. התזרים הפנוי הנוכחי של המשפחה הוא כ-₪${state.balance} לחודש. (מקסימום 25 מילים).`,
         config: { systemInstruction: "Family financial coach. Concise Hebrew.", temperature: 0.7 }
       });

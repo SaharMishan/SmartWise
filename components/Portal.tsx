@@ -131,7 +131,7 @@ const Portal: React.FC<PortalProps> = ({ isDarkMode, toggleTheme }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.02, filter: 'blur(10px)' }}
-      className="min-h-[100dvh] lg:h-screen w-full bg-white dark:bg-[#0a0a0a] flex flex-col lg:flex-row overflow-x-hidden lg:overflow-hidden font-['Assistant'] relative"
+      className="min-h-[100dvh] lg:h-screen w-full bg-white dark:bg-[#0a0a0a] flex flex-col lg:flex-row-reverse overflow-x-hidden lg:overflow-hidden font-['Assistant'] relative"
     >
       <AnimatePresence>
         {showResetModal && (
@@ -184,7 +184,7 @@ const Portal: React.FC<PortalProps> = ({ isDarkMode, toggleTheme }) => {
       </div>
 
       {/* Auth Side */}
-      <div className="w-full lg:w-[45%] flex flex-col bg-white dark:bg-[#0a0a0a] z-10 lg:border-r border-gray-50 dark:border-white/5 min-h-[100dvh] lg:h-full relative">
+      <div className="w-full lg:w-[45%] flex flex-col bg-white dark:bg-[#0a0a0a] z-10 lg:border-l border-gray-50 dark:border-white/5 min-h-[100dvh] lg:h-full relative">
         {/* Mobile & Tablet Header */}
         <div className="w-full px-5 py-3.5 flex justify-between items-center lg:hidden bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-md sticky top-0 z-[50] border-b border-gray-100 dark:border-white/5 shrink-0" dir="rtl">
           <div className="flex items-center gap-3">
