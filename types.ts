@@ -6,8 +6,6 @@ export type PaymentMethod = 'credit' | 'check' | 'bit' | 'paybox' | 'transfer' |
 export interface UserProfile {
   name: string;
   gender: Gender;
-  securityQuestion: string;
-  securityAnswer: string;
   email: string;
 }
 
