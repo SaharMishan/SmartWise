@@ -285,7 +285,7 @@ const App: React.FC = () => {
         ) : (
           <motion.div key="app-shell" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col lg:flex-row min-h-[100dvh] relative z-10">
             {/* Desktop Sidebar (lg and up so tablets get full width) */}
-            <nav className="hidden lg:flex w-72 bg-white/80 dark:bg-[#121212]/80 backdrop-blur-2xl border-l border-gray-100 dark:border-white/5 flex-col p-8 z-50 shadow-2xl overflow-y-auto no-scrollbar shrink-0">
+            <nav className="hidden lg:flex sticky top-0 h-screen w-72 bg-white/80 dark:bg-[#121212]/80 backdrop-blur-2xl border-l border-gray-100 dark:border-white/5 flex-col p-8 z-50 shadow-2xl overflow-y-auto no-scrollbar shrink-0">
               <div className="mb-8 shrink-0"><Logo /></div>
               
               {/* Install App Button positioned under Logo */}
@@ -336,7 +336,7 @@ const App: React.FC = () => {
                   {view === 'tasks' && <TasksView state={state} />}
                   {view === 'shopping' && <ShoppingView state={state} />}
                   {view === 'recurring-tracker' && <RecurringTrackerView state={state} />}
-                  {view === 'ledger' && <Ledger state={state} onAdd={() => setView('add-transaction')} onDelete={handleDeleteTransaction} />}
+                  {view === 'ledger' && <Ledger state={state} onAdd={() => setView('add-transaction')} onDelete={handleDeleteTransaction} onEdit={(t) => { setEditingTransaction(t); setIsQuickEntryOpen(true); }} />}
                   {view === 'analytics' && <Analytics state={state} />}
                   {view === 'architect' && <Architect state={state} />}
                   {view === 'settings' && <SettingsView state={state} />}

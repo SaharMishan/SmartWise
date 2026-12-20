@@ -146,7 +146,7 @@ const ShoppingView: React.FC<ShoppingViewProps> = ({ state }) => {
                   <button
                     onClick={() => deleteItem(item.id)}
                     aria-label={`מחק ${item.name}`}
-                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-gray-400 md:text-gray-300 hover:text-rose-500 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all shrink-0"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-gray-400 md:text-gray-300 hover:text-rose-500 opacity-100 transition-all shrink-0"
                   >
                     <Trash2 size={20} />
                   </button>

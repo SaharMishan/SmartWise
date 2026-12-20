@@ -2,15 +2,16 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { UserState, Transaction } from '../types';
-import { Search, Download, ArrowUp, ArrowDown, Trash2, Calendar, ChevronDown, Filter, LayoutList, MoreVertical, Activity, Info, AlertCircle, X, Repeat, ArrowUpDown } from 'lucide-react';
+import { Search, Download, Edit2, ArrowUp, ArrowDown, Trash2, Calendar, ChevronDown, Filter, LayoutList, MoreVertical, Activity, Info, AlertCircle, X, Repeat, ArrowUpDown } from 'lucide-react';
 
 interface LedgerProps {
   state: UserState;
   onAdd: () => void;
   onDelete: (id: string, deleteFuture?: boolean) => void;
+  onEdit?: (t: Transaction) => void;
 }
 
-const Ledger: React.FC<LedgerProps> = ({ state, onDelete }) => {
+const Ledger: React.FC<LedgerProps> = ({ state, onDelete, onEdit }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth());
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -304,6 +305,7 @@ const Ledger: React.FC<LedgerProps> = ({ state, onDelete }) => {
                 </div>
                 <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
                    <p className={`text-base sm:text-xl md:text-2xl font-black tabular-nums ${isIncome ? 'text-emerald-500' : 'text-gray-900 dark:text-white'}`} dir="ltr">{isIncome ? '+' : '-'}₪{t.amount.toLocaleString()}</p>
+                   {onEdit && <button onClick={() => onEdit(t)} aria-label="ערוך פעולה" className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-brand bg-gray-100 dark:bg-white/5 rounded-2xl transition-all"><Edit2 size={18} /></button>}
                    <button onClick={() => setTransactionToDelete(t)} aria-label="מחק פעולה" className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-rose-500 bg-gray-100 dark:bg-white/5 rounded-2xl transition-all"><Trash2 size={18} /></button>
                 </div>
               </div>
